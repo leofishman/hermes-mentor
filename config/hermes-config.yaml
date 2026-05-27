@@ -1,0 +1,47 @@
+# ============================================================
+#  Hermes Mentor — Hermes Agent Configuration
+#  Author: Aditya Swayam Siddha (@TheCoderAdi)
+#
+#  Copy to: ~/.hermes/config.yaml
+#  Then run: hermes
+# ============================================================
+
+llm:
+  provider: custom
+  base_url: http://localhost:11434/v1
+  api_key: "" # Ollama needs no key locally
+  model: qwen2.5-coder:7b # swap for llama3.2 / mistral on lower RAM
+  context_length: 65536 # must set explicitly for Ollama
+  streaming: true
+  temperature: 0.4
+  top_p: 0.9
+
+agent:
+  max_iterations: 60 # enough for a full GitHub audit run
+  tool_progress: all # show every tool call in the terminal
+  context_compression: 0.5 # summarise when we hit 50% of context
+  session_reset: inactivity+daily # fresh session after idle or every day
+
+gateway:
+  platform: telegram
+  token: "${TELEGRAM_TOKEN}" # set in ~/.hermes/.env
+  allowed_users:
+    - "${TELEGRAM_CHAT_ID}" # your personal Telegram chat ID
+
+memory:
+  enabled: true
+  dir: ~/.hermes/memory
+  search: fts5 # full-text search across memory files
+  auto_save: true # save important info after each session
+
+skills:
+  autoload: true
+  dirs:
+    - ~/.hermes/skills # default Hermes 70+ built-in skills
+    - ~/.hermes-mentor/skills # our custom github-audit-mentor skill
+
+tools:
+  web_search: true # for Hermes to look up docs if needed
+  file_read: true
+  file_write: true
+  shell: true # needed to run Python scripts

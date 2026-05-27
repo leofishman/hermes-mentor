@@ -1,0 +1,1779 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hermes Mentor — Escape Tutorial Hell</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --surface: #111118;
+      --surface2: #1a1a24;
+      --border: rgba(255, 255, 255, 0.07);
+      --border2: rgba(255, 255, 255, 0.12);
+      --text: #f0ede8;
+      --muted: #888890;
+      --accent: #7c6af7;
+      --accent2: #c084fc;
+      --accent3: #34d399;
+      --accent4: #fb923c;
+      --danger: #f87171;
+      --mono: 'DM Mono', monospace;
+      --display: 'Syne', sans-serif;
+      --serif: 'Instrument Serif', serif;
+      --glow: 0 0 60px rgba(124, 106, 247, 0.15);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--display);
+      overflow-x: hidden;
+      cursor: default;
+    }
+
+    /* ── NOISE TEXTURE OVERLAY ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      background-size: 200px 200px;
+      pointer-events: none;
+      opacity: 0.4;
+    }
+
+    /* ── AMBIENT ORB ── */
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(120px);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .orb1 {
+      width: 600px;
+      height: 600px;
+      background: rgba(124, 106, 247, 0.12);
+      top: -200px;
+      right: -100px;
+      animation: floatOrb 12s ease-in-out infinite;
+    }
+
+    .orb2 {
+      width: 400px;
+      height: 400px;
+      background: rgba(52, 211, 153, 0.07);
+      bottom: 10%;
+      left: -100px;
+      animation: floatOrb 15s ease-in-out infinite reverse;
+    }
+
+    .orb3 {
+      width: 300px;
+      height: 300px;
+      background: rgba(251, 146, 60, 0.06);
+      bottom: 40%;
+      right: 10%;
+      animation: floatOrb 18s ease-in-out infinite 3s;
+    }
+
+    @keyframes floatOrb {
+
+      0%,
+      100% {
+        transform: translate(0, 0);
+      }
+
+      33% {
+        transform: translate(30px, -40px);
+      }
+
+      66% {
+        transform: translate(-20px, 20px);
+      }
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.2rem 3rem;
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(20px);
+      background: rgba(10, 10, 15, 0.8);
+    }
+
+    .nav-logo {
+      font-size: 1.1rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-logo .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+
+      50% {
+        opacity: 0.6;
+        transform: scale(0.85);
+      }
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-family: var(--mono);
+      letter-spacing: 0.05em;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover {
+      color: var(--text);
+    }
+
+    .nav-cta {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 0.5rem 1.2rem;
+      border-radius: 6px;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      cursor: pointer;
+      letter-spacing: 0.05em;
+      transition: background 0.2s, transform 0.15s;
+    }
+
+    .nav-cta:hover {
+      background: #9580ff;
+      transform: translateY(-1px);
+    }
+
+    /* ── SECTIONS ── */
+    section {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ── HERO ── */
+    #hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 8rem 2rem 4rem;
+      overflow: hidden;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(124, 106, 247, 0.12);
+      border: 1px solid rgba(124, 106, 247, 0.25);
+      padding: 0.35rem 1rem;
+      border-radius: 100px;
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--accent2);
+      letter-spacing: 0.08em;
+      margin-bottom: 2rem;
+      animation: fadeUp 0.8s ease both;
+    }
+
+    .hero-badge .blink {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent3);
+      animation: blink 1.2s step-end infinite;
+    }
+
+    @keyframes blink {
+      50% {
+        opacity: 0;
+      }
+    }
+
+    .hero-eyebrow {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--muted);
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      margin-bottom: 1.2rem;
+      animation: fadeUp 0.8s ease 0.1s both;
+    }
+
+    h1 {
+      font-size: clamp(3rem, 7vw, 6.5rem);
+      font-weight: 800;
+      line-height: 1.0;
+      letter-spacing: -0.04em;
+      margin-bottom: 1rem;
+      animation: fadeUp 0.8s ease 0.2s both;
+    }
+
+    h1 em {
+      font-family: var(--serif);
+      font-style: italic;
+      font-weight: 400;
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-sub {
+      font-size: clamp(1rem, 2vw, 1.25rem);
+      color: var(--muted);
+      max-width: 560px;
+      line-height: 1.7;
+      margin-bottom: 3rem;
+      animation: fadeUp 0.8s ease 0.3s both;
+    }
+
+    .hero-ctas {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      flex-wrap: wrap;
+      animation: fadeUp 0.8s ease 0.4s both;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      padding: 0.9rem 2rem;
+      border-radius: 8px;
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      text-decoration: none;
+      letter-spacing: 0.05em;
+      transition: all 0.2s;
+      box-shadow: 0 0 30px rgba(124, 106, 247, 0.3);
+    }
+
+    .btn-primary:hover {
+      background: #9580ff;
+      transform: translateY(-2px);
+      box-shadow: 0 0 40px rgba(124, 106, 247, 0.45);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text);
+      padding: 0.9rem 2rem;
+      border-radius: 8px;
+      border: 1px solid var(--border2);
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      text-decoration: none;
+      letter-spacing: 0.05em;
+      transition: all 0.2s;
+    }
+
+    .btn-ghost:hover {
+      border-color: rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(24px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* ── STATS BAR ── */
+    .stats-bar {
+      display: flex;
+      gap: 0;
+      margin-top: 5rem;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      animation: fadeUp 0.8s ease 0.5s both;
+      max-width: 700px;
+      width: 100%;
+    }
+
+    .stat-item {
+      flex: 1;
+      padding: 1.2rem 1.5rem;
+      text-align: center;
+      border-right: 1px solid var(--border);
+    }
+
+    .stat-item:last-child {
+      border-right: none;
+    }
+
+    .stat-num {
+      font-size: 1.8rem;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      background: linear-gradient(135deg, var(--text), var(--muted));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .stat-label {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      color: var(--muted);
+      margin-top: 4px;
+      letter-spacing: 0.1em;
+    }
+
+    /* ── TERMINAL MOCKUP ── */
+    .terminal-wrap {
+      position: relative;
+      margin-top: 4rem;
+      max-width: 780px;
+      width: 100%;
+      animation: fadeUp 0.8s ease 0.6s both;
+    }
+
+    .terminal {
+      background: #0d0d14;
+      border: 1px solid var(--border2);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 0 80px rgba(124, 106, 247, 0.12), 0 40px 80px rgba(0, 0, 0, 0.5);
+    }
+
+    .terminal-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0.9rem 1.2rem;
+      border-bottom: 1px solid var(--border);
+      background: #0a0a11;
+    }
+
+    .tbar-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+    }
+
+    .tbar-dot.r {
+      background: #ff5f57;
+    }
+
+    .tbar-dot.y {
+      background: #febc2e;
+    }
+
+    .tbar-dot.g {
+      background: #28c840;
+    }
+
+    .tbar-title {
+      flex: 1;
+      text-align: center;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .terminal-body {
+      padding: 1.5rem;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      line-height: 1.9;
+    }
+
+    .t-line {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .t-prompt {
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .t-cmd {
+      color: var(--text);
+    }
+
+    .t-out {
+      color: var(--muted);
+      margin-left: 20px;
+    }
+
+    .t-green {
+      color: var(--accent3);
+    }
+
+    .t-orange {
+      color: var(--accent4);
+    }
+
+    .t-purple {
+      color: var(--accent2);
+    }
+
+    .t-cursor {
+      display: inline-block;
+      width: 8px;
+      height: 14px;
+      background: var(--accent);
+      vertical-align: -2px;
+      animation: blink 1s step-end infinite;
+    }
+
+    /* ── SECTION LABEL ── */
+    .section-label {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 1rem;
+      padding: 0.3rem 0.8rem;
+      border: 1px solid rgba(124, 106, 247, 0.3);
+      border-radius: 4px;
+    }
+
+    /* ── HOW IT WORKS ── */
+    #how {
+      padding: 8rem 2rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    #how h2 {
+      font-size: clamp(2rem, 4vw, 3.5rem);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      margin-bottom: 1rem;
+    }
+
+    #how .subtitle {
+      color: var(--muted);
+      max-width: 500px;
+      line-height: 1.7;
+      margin-bottom: 5rem;
+      font-size: 1.05rem;
+    }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    .step-card {
+      background: var(--surface);
+      padding: 2.5rem;
+      position: relative;
+      overflow: hidden;
+      transition: background 0.3s;
+    }
+
+    .step-card:hover {
+      background: var(--surface2);
+    }
+
+    .step-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .step-card:hover::before {
+      opacity: 1;
+    }
+
+    .step-num {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      color: var(--accent);
+      letter-spacing: 0.15em;
+      margin-bottom: 1.5rem;
+      display: block;
+    }
+
+    .step-icon {
+      width: 48px;
+      height: 48px;
+      border: 1px solid var(--border2);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1.5rem;
+      font-size: 1.4rem;
+    }
+
+    .step-card h3 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 0.75rem;
+      letter-spacing: -0.02em;
+    }
+
+    .step-card p {
+      color: var(--muted);
+      font-size: 0.88rem;
+      line-height: 1.75;
+    }
+
+    /* ── FEATURES ── */
+    #features {
+      padding: 8rem 2rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    #features h2 {
+      font-size: clamp(2rem, 4vw, 3.5rem);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      margin-bottom: 1rem;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      margin-top: 4rem;
+    }
+
+    .feature-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2rem;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.3s, transform 0.3s;
+    }
+
+    .feature-card:hover {
+      border-color: var(--border2);
+      transform: translateY(-3px);
+    }
+
+    .feature-card.big {
+      grid-column: span 2;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+      align-items: center;
+    }
+
+    .feature-accent {
+      position: absolute;
+      top: -60px;
+      right: -60px;
+      width: 200px;
+      height: 200px;
+      border-radius: 50%;
+      filter: blur(60px);
+      opacity: 0.1;
+      pointer-events: none;
+    }
+
+    .feature-tag {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.1em;
+      padding: 0.25rem 0.7rem;
+      border-radius: 4px;
+      background: rgba(124, 106, 247, 0.12);
+      color: var(--accent2);
+      margin-bottom: 1rem;
+    }
+
+    .feature-card h3 {
+      font-size: 1.3rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.75rem;
+    }
+
+    .feature-card p {
+      color: var(--muted);
+      font-size: 0.88rem;
+      line-height: 1.75;
+    }
+
+    /* ── TECH STACK ── */
+    .tech-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 1.5rem;
+    }
+
+    .tech-pill {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      padding: 0.35rem 0.8rem;
+      border-radius: 100px;
+      border: 1px solid var(--border2);
+      color: var(--muted);
+      letter-spacing: 0.05em;
+      transition: border-color 0.2s, color 0.2s;
+    }
+
+    .tech-pill:hover {
+      border-color: var(--accent);
+      color: var(--accent2);
+    }
+
+    /* ── DEMO SECTION ── */
+    #demo {
+      padding: 8rem 2rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    #demo h2 {
+      font-size: clamp(2rem, 4vw, 3.5rem);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      margin-bottom: 1rem;
+    }
+
+    .demo-container {
+      margin-top: 4rem;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      overflow: hidden;
+      background: var(--surface);
+    }
+
+    .demo-tabs {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+      background: #0d0d14;
+    }
+
+    .demo-tab {
+      padding: 1rem 1.5rem;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--muted);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: all 0.2s;
+      letter-spacing: 0.05em;
+      background: none;
+      border-top: none;
+      border-left: none;
+      border-right: none;
+    }
+
+    .demo-tab.active {
+      color: var(--text);
+      border-bottom-color: var(--accent);
+    }
+
+    .demo-tab:hover {
+      color: var(--text);
+    }
+
+    .demo-panel {
+      display: none;
+      padding: 2.5rem;
+    }
+
+    .demo-panel.active {
+      display: block;
+    }
+
+    /* ── ROADMAP VISUAL ── */
+    .roadmap {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .road-week {
+      display: grid;
+      grid-template-columns: 80px 1fr;
+      gap: 1.5rem;
+      align-items: start;
+      position: relative;
+      padding-bottom: 2rem;
+    }
+
+    .road-week::before {
+      content: '';
+      position: absolute;
+      left: 39px;
+      top: 36px;
+      width: 2px;
+      bottom: 0;
+      background: var(--border2);
+    }
+
+    .road-week:last-child::before {
+      display: none;
+    }
+
+    .road-week-label {
+      text-align: center;
+      padding-top: 6px;
+    }
+
+    .road-circle {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 2px solid var(--border2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      color: var(--muted);
+      margin: 0 auto;
+      background: var(--bg);
+      position: relative;
+      z-index: 1;
+      transition: border-color 0.3s;
+    }
+
+    .road-circle.done {
+      border-color: var(--accent3);
+      color: var(--accent3);
+      background: rgba(52, 211, 153, 0.08);
+    }
+
+    .road-circle.active {
+      border-color: var(--accent);
+      color: var(--accent2);
+      background: rgba(124, 106, 247, 0.1);
+      box-shadow: 0 0 20px rgba(124, 106, 247, 0.3);
+    }
+
+    .road-content {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem 1.5rem;
+      transition: border-color 0.3s;
+    }
+
+    .road-content:hover {
+      border-color: var(--border2);
+    }
+
+    .road-content h4 {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-bottom: 0.4rem;
+      letter-spacing: -0.01em;
+    }
+
+    .road-content p {
+      color: var(--muted);
+      font-size: 0.82rem;
+      line-height: 1.65;
+    }
+
+    .road-tags {
+      display: flex;
+      gap: 6px;
+      margin-top: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .road-tag {
+      font-family: var(--mono);
+      font-size: 0.65rem;
+      padding: 0.2rem 0.6rem;
+      border-radius: 4px;
+      letter-spacing: 0.05em;
+    }
+
+    .road-tag.green {
+      background: rgba(52, 211, 153, 0.1);
+      color: var(--accent3);
+    }
+
+    .road-tag.purple {
+      background: rgba(124, 106, 247, 0.1);
+      color: var(--accent2);
+    }
+
+    .road-tag.orange {
+      background: rgba(251, 146, 60, 0.1);
+      color: var(--accent4);
+    }
+
+    /* ── TELEGRAM MESSAGE MOCKUP ── */
+    .tg-mock {
+      background: #17212b;
+      border-radius: 12px;
+      overflow: hidden;
+      max-width: 380px;
+    }
+
+    .tg-header {
+      background: #232e3c;
+      padding: 0.9rem 1.2rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .tg-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: white;
+    }
+
+    .tg-name {
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .tg-status {
+      font-size: 0.72rem;
+      color: var(--accent3);
+      margin-top: 1px;
+    }
+
+    .tg-messages {
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+    }
+
+    .tg-msg {
+      background: #232e3c;
+      border-radius: 4px 12px 12px 12px;
+      padding: 0.75rem 1rem;
+      max-width: 85%;
+      font-size: 0.82rem;
+      line-height: 1.6;
+      color: #e0e0e0;
+    }
+
+    .tg-msg-time {
+      font-size: 0.62rem;
+      color: rgba(255, 255, 255, 0.35);
+      text-align: right;
+      margin-top: 4px;
+    }
+
+    .tg-msg strong {
+      color: #fff;
+    }
+
+    /* ── ARCH DIAGRAM ── */
+    .arch-diagram {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    .arch-box {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.25rem;
+      text-align: center;
+      transition: all 0.3s;
+    }
+
+    .arch-box:hover {
+      border-color: var(--border2);
+      transform: translateY(-2px);
+    }
+
+    .arch-icon {
+      font-size: 1.8rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .arch-box h4 {
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin-bottom: 0.4rem;
+    }
+
+    .arch-box p {
+      font-size: 0.72rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .arch-arrow {
+      grid-column: span 3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.1em;
+    }
+
+    .arch-arrow::before,
+    .arch-arrow::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border2);
+    }
+
+    /* ── OLLAMA BADGE ── */
+    .ollama-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(52, 211, 153, 0.08);
+      border: 1px solid rgba(52, 211, 153, 0.2);
+      padding: 0.6rem 1.2rem;
+      border-radius: 8px;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--accent3);
+      margin-bottom: 1.5rem;
+    }
+
+    /* ── GITHUB SCAN ── */
+    .scan-row {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 0.9rem 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.85rem;
+    }
+
+    .scan-row:last-child {
+      border-bottom: none;
+    }
+
+    .scan-repo {
+      flex: 1;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--text);
+    }
+
+    .scan-status {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      padding: 0.2rem 0.6rem;
+      border-radius: 4px;
+    }
+
+    .scan-status.analyzed {
+      background: rgba(52, 211, 153, 0.1);
+      color: var(--accent3);
+    }
+
+    .scan-status.found {
+      background: rgba(251, 146, 60, 0.1);
+      color: var(--accent4);
+    }
+
+    .scan-status.weak {
+      background: rgba(248, 113, 113, 0.1);
+      color: var(--danger);
+    }
+
+    .scan-bar {
+      flex: 1;
+      height: 4px;
+      background: var(--border);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .scan-fill {
+      height: 100%;
+      border-radius: 2px;
+      transition: width 1.5s ease;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 4rem 2rem;
+      text-align: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .footer-logo {
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      margin-bottom: 1rem;
+    }
+
+    footer p {
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      letter-spacing: 0.05em;
+      line-height: 1.8;
+    }
+
+    .footer-links {
+      display: flex;
+      justify-content: center;
+      gap: 2rem;
+      margin-top: 2rem;
+    }
+
+    .footer-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      transition: color 0.2s;
+    }
+
+    .footer-links a:hover {
+      color: var(--text);
+    }
+
+    /* ── SCROLL REVEAL ── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .reveal-delay-1 {
+      transition-delay: 0.1s;
+    }
+
+    .reveal-delay-2 {
+      transition-delay: 0.2s;
+    }
+
+    .reveal-delay-3 {
+      transition-delay: 0.3s;
+    }
+
+    /* ── SCROLLBAR ── */
+    ::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--bg);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--border2);
+      border-radius: 2px;
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      nav {
+        padding: 1rem 1.5rem;
+      }
+
+      .nav-links {
+        display: none;
+      }
+
+      .features-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .feature-card.big {
+        grid-column: span 1;
+        grid-template-columns: 1fr;
+      }
+
+      .arch-diagram {
+        grid-template-columns: 1fr;
+      }
+
+      .arch-arrow {
+        grid-column: span 1;
+      }
+
+      .steps-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .stats-bar {
+        flex-direction: column;
+      }
+
+      .stat-item {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .stat-item:last-child {
+        border-bottom: none;
+      }
+    }
+
+    /* ── TYPING ANIMATION ── */
+    @keyframes typing {
+      from {
+        width: 0;
+      }
+
+      to {
+        width: 100%;
+      }
+    }
+
+    .typewriter {
+      overflow: hidden;
+      white-space: nowrap;
+      border-right: 2px solid var(--accent);
+      animation: typing 2.5s steps(40) 1s both, blink 0.8s step-end infinite 3.5s;
+      display: inline-block;
+      max-width: 100%;
+    }
+
+    /* ── GRADIENT LINE ── */
+    .gradient-line {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--accent), var(--accent2), transparent);
+      margin: 0;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Ambient background -->
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+  <div class="orb orb3"></div>
+
+  <!-- Navigation -->
+  <nav>
+    <div class="nav-logo">
+      <div class="dot"></div>
+      Hermes Mentor
+    </div>
+    <div class="nav-links">
+      <a href="#how">how it works</a>
+      <a href="#features">features</a>
+      <a href="#demo">demo</a>
+      <a href="https://github.com/TheCoderAdi" target="_blank">github</a>
+    </div>
+    <button class="nav-cta">get started →</button>
+  </nav>
+
+  <!-- Hero Section -->
+  <section id="hero">
+    <div class="hero-badge">
+      <div class="blink"></div>
+      hermes agent challenge · 2026
+    </div>
+
+    <p class="hero-eyebrow">built with hermes agent + ollama + local llm</p>
+
+    <h1>
+      Escape<br>
+      <em>Tutorial Hell</em><br>
+      for Good
+    </h1>
+
+    <p class="hero-sub">
+      Hermes Mentor scans your GitHub, understands your real skill gaps,
+      and builds you a personalized project roadmap — powered by a fully local LLM.
+      No more watching. Start building.
+    </p>
+
+    <div class="hero-ctas">
+      <a href="#demo" class="btn-primary">see it in action →</a>
+      <a href="https://github.com/TheCoderAdi" class="btn-ghost" target="_blank">view on github</a>
+    </div>
+
+    <div class="stats-bar">
+      <div class="stat-item">
+        <div class="stat-num" id="stat1">0</div>
+        <div class="stat-label">repos analyzed</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num" id="stat2">0</div>
+        <div class="stat-label">skill gaps found</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num" id="stat3">0%</div>
+        <div class="stat-label">100% local · private</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num" id="stat4">0</div>
+        <div class="stat-label">skills learned</div>
+      </div>
+    </div>
+
+    <!-- Terminal -->
+    <div class="terminal-wrap">
+      <div class="terminal">
+        <div class="terminal-bar">
+          <div class="tbar-dot r"></div>
+          <div class="tbar-dot y"></div>
+          <div class="tbar-dot g"></div>
+          <div class="tbar-title">hermes-mentor — wsl2 terminal</div>
+        </div>
+        <div class="terminal-body">
+          <div class="t-line">
+            <span class="t-prompt">❯</span>
+            <span class="t-cmd">hermes run "analyze my github repos and create a learning roadmap"</span>
+          </div>
+          <div class="t-out t-green">✓ Connecting to GitHub API...</div>
+          <div class="t-out"> Found 14 repositories · Analyzing code patterns...</div>
+          <div class="t-out t-orange">⚡ Skill gap detected: No production API work found</div>
+          <div class="t-out t-orange">⚡ Skill gap detected: Missing CI/CD pipelines</div>
+          <div class="t-out t-orange">⚡ Skill gap detected: No testing frameworks used</div>
+          <div class="t-out t-green">✓ Roadmap generated · 4 weeks · 6 projects</div>
+          <div class="t-out t-purple">📬 Sent to Telegram · First challenge delivered</div>
+          <div class="t-out"> Skill saved: github-audit-v1.md</div>
+          <div class="t-line" style="margin-top:8px">
+            <span class="t-prompt">❯</span>
+            <span class="t-cursor"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="gradient-line"></div>
+
+  <!-- How It Works -->
+  <section id="how">
+    <div class="reveal">
+      <div class="section-label">how it works</div>
+      <h2>From tutorial watcher<br>to real builder</h2>
+      <p class="subtitle">
+        Hermes Mentor uses every agentic superpower Hermes ships with —
+        memory, skill learning, cron jobs, and Telegram messaging —
+        to be the mentor you never had.
+      </p>
+    </div>
+
+    <div class="steps-grid reveal">
+      <div class="step-card">
+        <span class="step-num">01 / SCAN</span>
+        <div class="step-icon">🔍</div>
+        <h3>GitHub Audit</h3>
+        <p>Hermes hits the GitHub API, reads every repo you've built, and builds a real picture of your actual skill
+          level — not what you claim.</p>
+      </div>
+      <div class="step-card">
+        <span class="step-num">02 / THINK</span>
+        <div class="step-icon">🧠</div>
+        <h3>Gap Analysis</h3>
+        <p>Local Llama 3 via Ollama reasons across your code patterns, languages used, and project complexity to
+          identify exactly what's missing.</p>
+      </div>
+      <div class="step-card">
+        <span class="step-num">03 / PLAN</span>
+        <div class="step-icon">🗺️</div>
+        <h3>Roadmap Generation</h3>
+        <p>Not generic tutorials. Hermes generates a 4-week project ladder tailored to your gaps — each project closes a
+          specific weakness.</p>
+      </div>
+      <div class="step-card">
+        <span class="step-num">04 / PUSH</span>
+        <div class="step-icon">📬</div>
+        <h3>Daily Telegram Nudges</h3>
+        <p>Every morning, a Hermes cron job fires off your daily challenge, a hint if you're stuck, or a "you did it"
+          when you push code.</p>
+      </div>
+      <div class="step-card">
+        <span class="step-num">05 / LEARN</span>
+        <div class="step-icon">📈</div>
+        <h3>It Gets Smarter</h3>
+        <p>After every session, Hermes saves a skill file about you. Next week's roadmap knows what you struggled with
+          last week.</p>
+      </div>
+      <div class="step-card">
+        <span class="step-num">06 / OWN</span>
+        <div class="step-icon">🔒</div>
+        <h3>Fully Local & Private</h3>
+        <p>Ollama runs the LLM on your machine. Your GitHub data, your learning history, your skill files — nothing
+          leaves your WSL2 box.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features Section -->
+  <section id="features">
+    <div class="reveal">
+      <div class="section-label">features</div>
+      <h2>Built on every Hermes<br>superpower</h2>
+    </div>
+
+    <div class="features-grid">
+
+      <div class="feature-card reveal">
+        <div class="feature-accent" style="background: var(--accent);"></div>
+        <div class="feature-tag">PERSISTENT MEMORY</div>
+        <h3>It remembers you, always</h3>
+        <p>Hermes writes a USER.md and MEMORY.md about your coding habits, preferred languages, past struggles, and
+          wins. Every session starts informed, not blank.</p>
+        <div class="tech-pills">
+          <span class="tech-pill">~/.hermes/memory/</span>
+          <span class="tech-pill">USER.md</span>
+          <span class="tech-pill">MEMORY.md</span>
+          <span class="tech-pill">FTS5 search</span>
+        </div>
+      </div>
+
+      <div class="feature-card reveal reveal-delay-1">
+        <div class="feature-accent" style="background: var(--accent3);"></div>
+        <div class="feature-tag">SKILL LEARNING</div>
+        <h3>Gets smarter every run</h3>
+        <p>After each GitHub audit, Hermes converts what it learned about you into a reusable skill file. Future
+          roadmaps improve automatically.</p>
+        <div class="tech-pills">
+          <span class="tech-pill">agentskills.io</span>
+          <span class="tech-pill">GEPA loop</span>
+          <span class="tech-pill">skill curator</span>
+        </div>
+      </div>
+
+      <div class="feature-card reveal reveal-delay-2">
+        <div class="feature-accent" style="background: var(--accent4);"></div>
+        <div class="feature-tag">CRON SCHEDULER</div>
+        <h3>Daily accountability, automated</h3>
+        <p>A scheduled cron task fires every morning — checking if you pushed code, generating the next challenge, and
+          sending your daily nudge to Telegram.</p>
+        <div class="tech-pills">
+          <span class="tech-pill">hermes cron</span>
+          <span class="tech-pill">08:30 daily</span>
+          <span class="tech-pill">progress tracking</span>
+        </div>
+      </div>
+
+      <div class="feature-card big reveal">
+        <div>
+          <div class="feature-tag">LOCAL LLM · OLLAMA</div>
+          <h3>Zero cloud. Zero cost.<br>100% yours.</h3>
+          <p style="margin-bottom:1.5rem">The LLM that powers Hermes Mentor runs entirely on your machine through
+            Ollama. No API keys, no monthly bills, no data sent to a third party. Your learning journey stays private.
+          </p>
+          <div class="ollama-badge">
+            <span style="font-size:1rem">🦙</span>
+            ollama · localhost:11434/v1 · qwen2.5-coder:7b
+          </div>
+          <div class="tech-pills">
+            <span class="tech-pill">Ollama</span>
+            <span class="tech-pill">qwen2.5-coder</span>
+            <span class="tech-pill">llama3.2</span>
+            <span class="tech-pill">mistral</span>
+            <span class="tech-pill">WSL2</span>
+            <span class="tech-pill">Python 3.11</span>
+          </div>
+        </div>
+        <div class="arch-diagram">
+          <div class="arch-box">
+            <div class="arch-icon">🐙</div>
+            <h4>GitHub API</h4>
+            <p>Reads your repos, commits, languages</p>
+          </div>
+          <div class="arch-box">
+            <div class="arch-icon">🤖</div>
+            <h4>Hermes Agent</h4>
+            <p>Orchestrates tools, memory, skills</p>
+          </div>
+          <div class="arch-box">
+            <div class="arch-icon">🦙</div>
+            <h4>Ollama LLM</h4>
+            <p>Local inference, no cloud</p>
+          </div>
+          <div class="arch-arrow">data flow</div>
+          <div class="arch-box">
+            <div class="arch-icon">📱</div>
+            <h4>Telegram</h4>
+            <p>Daily nudges and challenges</p>
+          </div>
+          <div class="arch-box">
+            <div class="arch-icon">🧠</div>
+            <h4>Memory Store</h4>
+            <p>Your skill profile, sessions</p>
+          </div>
+          <div class="arch-box">
+            <div class="arch-icon">📚</div>
+            <h4>Skill Files</h4>
+            <p>Reusable patterns, learnt</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Demo Section -->
+  <section id="demo">
+    <div class="reveal">
+      <div class="section-label">demo</div>
+      <h2>See Hermes Mentor<br>in action</h2>
+    </div>
+
+    <div class="demo-container reveal">
+      <div class="demo-tabs">
+        <button class="demo-tab active" onclick="switchTab(this,'tab-roadmap')">📍 Your Roadmap</button>
+        <button class="demo-tab" onclick="switchTab(this,'tab-scan')">🔍 GitHub Scan</button>
+        <button class="demo-tab" onclick="switchTab(this,'tab-telegram')">📬 Daily Nudge</button>
+      </div>
+
+      <!-- Roadmap Tab -->
+      <div id="tab-roadmap" class="demo-panel active">
+        <p style="color:var(--muted); font-size:0.85rem; margin-bottom:2rem; font-family:var(--mono)">
+          // Generated roadmap for <span style="color:var(--accent2)">TheCoderAdi</span> · Based on 14 repos analyzed
+        </p>
+        <div class="roadmap">
+          <div class="road-week">
+            <div class="road-week-label">
+              <div class="road-circle done">W1</div>
+            </div>
+            <div class="road-content">
+              <h4>REST API from scratch — no tutorials</h4>
+              <p>Build a full CRUD API with authentication. Your repos show strong React skill but zero backend API
+                code. This project closes that gap.</p>
+              <div class="road-tags">
+                <span class="road-tag green">✓ completed</span>
+                <span class="road-tag purple">Node.js / FastAPI</span>
+                <span class="road-tag orange">closes: API gap</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="road-week">
+            <div class="road-week-label">
+              <div class="road-circle active">W2</div>
+            </div>
+            <div class="road-content">
+              <h4>Add CI/CD with GitHub Actions</h4>
+              <p>None of your 14 repos have any pipeline config. Build a project and wire it to GitHub Actions — test,
+                lint, deploy on every push.</p>
+              <div class="road-tags">
+                <span class="road-tag purple">← in progress</span>
+                <span class="road-tag purple">GitHub Actions</span>
+                <span class="road-tag orange">closes: CI/CD gap</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="road-week">
+            <div class="road-week-label">
+              <div class="road-circle">W3</div>
+            </div>
+            <div class="road-content">
+              <h4>Write tests for an existing project</h4>
+              <p>Go back to a past project and add unit + integration tests. Hermes scanned zero test files across all
+                your repos. This fixes that.</p>
+              <div class="road-tags">
+                <span class="road-tag purple">upcoming</span>
+                <span class="road-tag purple">Pytest / Vitest</span>
+                <span class="road-tag orange">closes: testing gap</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="road-week">
+            <div class="road-week-label">
+              <div class="road-circle">W4</div>
+            </div>
+            <div class="road-content">
+              <h4>Deploy a real thing to production</h4>
+              <p>Ship something live. End-to-end: code, tests, CI, deploy. Hermes will review your GitHub activity and
+                verify it's actually online.</p>
+              <div class="road-tags">
+                <span class="road-tag purple">upcoming</span>
+                <span class="road-tag purple">Docker / Railway</span>
+                <span class="road-tag orange">closes: deploy gap</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- GitHub Scan Tab -->
+      <div id="tab-scan" class="demo-panel">
+        <p style="color:var(--muted); font-size:0.85rem; margin-bottom:2rem; font-family:var(--mono)">
+          // Hermes GitHub audit · <span style="color:var(--accent2)">github.com/TheCoderAdi</span>
+        </p>
+        <div class="scan-row">
+          <div class="scan-repo">TheCoderAdi/GoPay-UI</div>
+          <div class="scan-bar">
+            <div class="scan-fill" style="width:75%; background:var(--accent3);"></div>
+          </div>
+          <span class="scan-status analyzed">React · strong</span>
+        </div>
+        <div class="scan-row">
+          <div class="scan-repo">TheCoderAdi/WeatherApp</div>
+          <div class="scan-bar">
+            <div class="scan-fill" style="width:60%; background:var(--accent);"></div>
+          </div>
+          <span class="scan-status analyzed">RN · solid</span>
+        </div>
+        <div class="scan-row">
+          <div class="scan-repo">TheCoderAdi/GamingBeast</div>
+          <div class="scan-bar">
+            <div class="scan-fill" style="width:40%; background:var(--accent4);"></div>
+          </div>
+          <span class="scan-status found">no tests</span>
+        </div>
+        <div class="scan-row">
+          <div class="scan-repo">14 repos · CI/CD pipelines</div>
+          <div class="scan-bar">
+            <div class="scan-fill" style="width:0%; background:var(--danger);"></div>
+          </div>
+          <span class="scan-status weak">0 found</span>
+        </div>
+        <div class="scan-row">
+          <div class="scan-repo">14 repos · backend API code</div>
+          <div class="scan-bar">
+            <div class="scan-fill" style="width:5%; background:var(--danger);"></div>
+          </div>
+          <span class="scan-status weak">minimal</span>
+        </div>
+        <div class="scan-row">
+          <div class="scan-repo">14 repos · test files</div>
+          <div class="scan-bar">
+            <div class="scan-fill" style="width:0%; background:var(--danger);"></div>
+          </div>
+          <span class="scan-status weak">0 found</span>
+        </div>
+        <div
+          style="margin-top:1.5rem; padding:1rem; background:rgba(124,106,247,0.06); border:1px solid rgba(124,106,247,0.15); border-radius:8px; font-family:var(--mono); font-size:0.78rem; color:var(--muted);">
+          <span style="color:var(--accent2)">→ Hermes verdict:</span> Strong frontend skills. Critical gaps in testing,
+          CI/CD, and backend API development. 4-week roadmap generated.
+        </div>
+      </div>
+
+      <!-- Telegram Tab -->
+      <div id="tab-telegram" class="demo-panel">
+        <p style="color:var(--muted); font-size:0.85rem; margin-bottom:2rem; font-family:var(--mono)">
+          // Daily message sent via Hermes cron · 08:30 every weekday
+        </p>
+        <div class="tg-mock">
+          <div class="tg-header">
+            <div class="tg-avatar">HM</div>
+            <div>
+              <div class="tg-name">Hermes Mentor</div>
+              <div class="tg-status">online</div>
+            </div>
+          </div>
+          <div class="tg-messages">
+            <div class="tg-msg">
+              Good morning Aditya! ☀️
+              <br><br>
+              <strong>Week 2 · Day 3 check-in</strong>
+              <br><br>
+              I noticed you haven't pushed to <strong>ci-cd-project</strong> since Tuesday. Here's a hint to get
+              unstuck:
+              <br><br>
+              Your GitHub Actions workflow is failing because the <strong>node version</strong> isn't pinned. Add
+              <strong>node-version: '20'</strong> to your setup-node action.
+              <br><br>
+              You've got this 💪
+              <div class="tg-msg-time">08:30</div>
+            </div>
+            <div class="tg-msg" style="margin-left:auto; background:#2b5278; border-radius:12px 4px 12px 12px;">
+              thanks! fixing it now
+              <div class="tg-msg-time">08:47</div>
+            </div>
+            <div class="tg-msg">
+              <strong>🎉 Build passing!</strong>
+              <br><br>
+              Just saw the green check on your repo. Nice work. You've officially closed the CI/CD gap.
+              <br><br>
+              Week 3 challenge unlocked: <strong>write tests for GoPay-UI</strong>. I'll send details tomorrow morning.
+              <div class="tg-msg-time">09:12</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-logo">Hermes Mentor</div>
+    <p>
+      Built by <strong>Aditya Swayam Siddha</strong> · <a href="https://github.com/TheCoderAdi"
+        style="color:var(--accent2); text-decoration:none;">@TheCoderAdi</a>
+      <br>
+      Submission for the Hermes Agent Challenge · May 2026
+      <br>
+      Powered by Hermes Agent · Ollama · Local LLM · Telegram · GitHub API
+    </p>
+    <div class="footer-links">
+      <a href="https://github.com/TheCoderAdi" target="_blank">github</a>
+      <a href="https://dev.to/challenges/hermes-agent-2026-05-15" target="_blank">challenge</a>
+      <a href="https://hermes-agent.nousresearch.com" target="_blank">hermes agent</a>
+      <a href="https://ollama.com" target="_blank">ollama</a>
+    </div>
+  </footer>
+
+  <script>
+    // ── COUNTER ANIMATION ──
+    function animateCounter(el, target, suffix, duration) {
+      const start = performance.now();
+      const update = (time) => {
+        const progress = Math.min((time - start) / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const current = Math.round(eased * target);
+        el.textContent = current + suffix;
+        if (progress < 1) requestAnimationFrame(update);
+      };
+      requestAnimationFrame(update);
+    }
+
+    // Trigger counters when stats bar is visible
+    const statsBar = document.querySelector('.stats-bar');
+    let counted = false;
+    const countObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting && !counted) {
+          counted = true;
+          setTimeout(() => animateCounter(document.getElementById('stat1'), 14, '', 1200), 0);
+          setTimeout(() => animateCounter(document.getElementById('stat2'), 7, '', 1400), 100);
+          setTimeout(() => animateCounter(document.getElementById('stat3'), 100, '%', 1000), 200);
+          setTimeout(() => animateCounter(document.getElementById('stat4'), 23, '', 1600), 300);
+        }
+      });
+    }, { threshold: 0.5 });
+    if (statsBar) countObserver.observe(statsBar);
+
+    // ── SCROLL REVEAL ──
+    const reveals = document.querySelectorAll('.reveal');
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.1 });
+    reveals.forEach(el => revealObserver.observe(el));
+
+    // ── DEMO TABS ──
+    function switchTab(btn, panelId) {
+      document.querySelectorAll('.demo-tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.demo-panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(panelId).classList.add('active');
+    }
+
+    // ── ANIMATE SCAN BARS ON TAB SWITCH ──
+    document.querySelector('[onclick*="tab-scan"]').addEventListener('click', () => {
+      setTimeout(() => {
+        document.querySelectorAll('.scan-fill').forEach(bar => {
+          const target = bar.style.width;
+          bar.style.width = '0%';
+          setTimeout(() => { bar.style.width = target; }, 100);
+        });
+      }, 50);
+    });
+
+    // ── STEP CARD HOVER GLOW ──
+    document.querySelectorAll('.step-card').forEach(card => {
+      card.addEventListener('mousemove', (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        card.style.background = `radial-gradient(circle at ${x}px ${y}px, rgba(124,106,247,0.06), #1a1a24 60%)`;
+      });
+      card.addEventListener('mouseleave', () => {
+        card.style.background = '';
+      });
+    });
+  </script>
+</body>
+
+</html>
