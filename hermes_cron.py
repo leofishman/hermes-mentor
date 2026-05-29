@@ -17,8 +17,13 @@ import argparse
 import subprocess
 from datetime import datetime, date
 from pathlib import Path
+from dotenv import load_dotenv
+
+# Load environment variables from .env file
+load_dotenv()
 
 DATA_DIR = Path(os.getenv("MENTOR_DATA_DIR", Path.home() / ".hermes-mentor"))
+
 
 
 def get_current_week_day(username: str) -> tuple[int, int]:

@@ -25,8 +25,10 @@ from typing import Optional
 import requests
 from github import Github, Auth
 from telegram import Bot
+from dotenv import load_dotenv
 
-# CONFIG
+# Load environment variables from .env file
+load_dotenv()# CONFIG
 
 OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434/v1")
 OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "qwen2.5-coder:7b")
@@ -35,6 +37,8 @@ TELEGRAM_TOKEN = os.getenv("TELEGRAM_TOKEN", "")
 TELEGRAM_CHAT_ID= os.getenv("TELEGRAM_CHAT_ID","")
 HERMES_MEMORY = Path(os.getenv("HERMES_MEMORY_DIR", Path.home() / ".hermes" / "memory"))
 DATA_DIR = Path(os.getenv("MENTOR_DATA_DIR",   Path.home() / ".hermes-mentor"))
+CF_ACCESS_CLIENT_ID = os.getenv("CF_ACCESS_CLIENT_ID", "")
+CF_ACCESS_CLIENT_SECRET = os.getenv("CF_ACCESS_CLIENT_SECRET", "")
 
 DATA_DIR.mkdir(parents=True, exist_ok=True)
 HERMES_MEMORY.mkdir(parents=True, exist_ok=True)
@@ -64,6 +68,13 @@ class OllamaClient:
         self.base_url = base_url.rstrip("/")
         self.model = model
 
+    def _get_headers(self) -> dict:
+        headers = {}
+        if CF_ACCESS_CLIENT_ID and CF_ACCESS_CLIENT_SECRET:
+            headers["CF-Access-Client-Id"] = CF_ACCESS_CLIENT_ID
+            headers["CF-Access-Client-Secret"] = CF_ACCESS_CLIENT_SECRET
+        return headers
+
     def chat(self, system: str, user: str, temperature: float = 0.4) -> str:
         url = f"{self.base_url}/chat/completions"
         payload = {
@@ -75,7 +86,16 @@ class OllamaClient:
             ],
         }
         try:
-            resp = requests.post(url, json=payload, timeout=180)
+            resp = requests.post(
+                url, 
+                json=payload, 
+                headers=self._get_headers(), 
+                timeout=180, 
+                allow_redirects=False
+            )
+            if resp.status_code in (301, 302, 307, 308):
+                log("✗", f"Ollama endpoint at {self.base_url} returned a redirect ({resp.status_code}). Are you behind a login gateway like Cloudflare Access? Try setting CF_ACCESS_CLIENT_ID and CF_ACCESS_CLIENT_SECRET in your .env.", RD)
+                sys.exit(1)
             resp.raise_for_status()
             return resp.json()["choices"][0]["message"]["content"].strip()
         except requests.exceptions.ConnectionError:
@@ -87,10 +107,20 @@ class OllamaClient:
 
     def ping(self) -> bool:
         try:
-            r = requests.get(f"{self.base_url}/models", timeout=5)
+            r = requests.get(
+                f"{self.base_url}/models", 
+                headers=self._get_headers(), 
+                timeout=5, 
+                allow_redirects=False
+            )
+            if r.status_code in (301, 302, 307, 308):
+                log("✗", f"Ollama endpoint at {self.base_url} returned a redirect ({r.status_code}). Are you behind a login gateway like Cloudflare Access? Try setting CF_ACCESS_CLIENT_ID and CF_ACCESS_CLIENT_SECRET in your .env.", RD)
+                return False
             return r.status_code == 200
         except Exception:
             return False
+
+
 
 
 # GITHUB AUDITOR
@@ -113,10 +143,20 @@ class GitHubAuditor:
         self.gh = Github(auth=Auth.Token(token)) if token else Github()
         self.username = username
 
-    def audit(self, max_repos: int = 20) -> dict:
+    def audit(self, max_repos: int = 20, repo_name: Optional[str] = None) -> dict:
         log("🔍", f"Fetching repos for @{self.username} …", C)
         user = self.gh.get_user(self.username)
-        repos = list(user.get_repos())[:max_repos]
+        
+        if repo_name:
+            log("🔍", f"Targeting specific repository: {repo_name}", C)
+            try:
+                repos = [user.get_repo(repo_name)]
+            except Exception as e:
+                log("✗", f"Repository '{repo_name}' not found or inaccessible for user @{self.username}.", RD)
+                sys.exit(1)
+        else:
+            repos = list(user.get_repos())[:max_repos]
+
 
         languages: dict[str, int] = {}
         has_ci: list[str] = []
@@ -438,12 +478,17 @@ async def send_telegram(message: str, token: str, chat_id: str) -> None:
     if not token or not chat_id:
         log("⚠", "Telegram not configured — skipping send (set TELEGRAM_TOKEN + TELEGRAM_CHAT_ID)", Y)
         return
-    bot = Bot(token=token)
-    await bot.send_message(
-        chat_id=chat_id,
-        text=message,
-    )
-    log("📬", "Telegram message sent!", G)
+    try:
+        bot = Bot(token=token)
+        await bot.send_message(
+            chat_id=chat_id,
+            text=message,
+        )
+        log("📬", "Telegram message sent!", G)
+    except Exception as e:
+        log("✗", f"Failed to send Telegram message: {e}", RD)
+        log("💡", "Make sure you have initiated a chat by sending /start to your bot on Telegram, and that your TELEGRAM_CHAT_ID in .env is correct.", Y)
+
 
 
 def build_intro_message(roadmap: dict, audit: dict) -> str:
@@ -534,6 +579,7 @@ def main() -> None:
     audit_p.add_argument("--model",  default=OLLAMA_MODEL, help="Ollama model name")
     audit_p.add_argument("--no-telegram", action="store_true", help="Skip Telegram message")
     audit_p.add_argument("--max-repos",  type=int, default=20)
+    audit_p.add_argument("--repo",       default=None, help="Specific repository name to audit")
 
     # nudge command
     nudge_p = subparsers.add_parser("nudge", help="Send daily nudge via Telegram")
@@ -559,7 +605,8 @@ def main() -> None:
 
         # 2. GitHub audit
         auditor = GitHubAuditor(args.username)
-        audit = auditor.audit(max_repos=args.max_repos)
+        audit = auditor.audit(max_repos=args.max_repos, repo_name=args.repo)
+
 
         log("✓", f"Audited {audit['total_repos']} repos", G)
         log("  ", f"Top languages : {', '.join(audit['top_languages'])}", C)
